@@ -19,7 +19,7 @@ class FakeProcess:
             return json.dumps({"response": "gemini ok", "stats": {"tokens": 12}}), ""
         return (
             json.dumps({"type": "item.completed", "item": {"type": "agent_message", "text": "codex ok"}})
-            + "\\n" + json.dumps({"type": "turn.completed", "usage": {"input_tokens": 8}}),
+            + "\n" + json.dumps({"type": "turn.completed", "usage": {"input_tokens": 8}}),
             "",
         )
 
@@ -69,7 +69,7 @@ class CLIAdapterTests(unittest.TestCase):
             {"type": "item.completed", "item": {"type": "agent_message", "text": "done"}},
             {"type": "turn.completed", "usage": {"input_tokens": 4}},
         ]
-        answer, stats = cli_adapters._parse_codex("\\n".join(json.dumps(x) for x in events))
+        answer, stats = cli_adapters._parse_codex("\n".join(json.dumps(x) for x in events))
         self.assertEqual(answer, "done")
         self.assertEqual(stats["input_tokens"], 4)
 

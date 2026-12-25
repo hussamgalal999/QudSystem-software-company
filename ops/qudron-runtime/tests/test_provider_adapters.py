@@ -29,7 +29,7 @@ class ProviderAdapterTests(unittest.TestCase):
             captured["payload"] = json.loads(request.data.decode())
             return FakeResponse(response)
 
-        with patch.object(adapters, "urlopen", side_effect=fake_urlopen):
+        with patch.object(adapters.urllib.request, "urlopen", side_effect=fake_urlopen):
             result = adapters.complete(
                 style, "", api_key, "test-model", "system", "user",
                 256, 0.2, 10
@@ -62,7 +62,7 @@ class ProviderAdapterTests(unittest.TestCase):
             "usage": {"input_tokens": 9, "output_tokens": 4}
         })
         self.assertEqual(req["url"], "https://api.anthropic.com/v1/messages")
-        self.assertIn("Anthropic-Version", req["headers"])
+        self.assertIn("anthropic-version", {key.lower(): value for key, value in req["headers"].items()})
         self.assertEqual(result["usage"]["total_tokens"], 13)
 
     def test_existing_openai_compatible_contract_remains_supported(self):

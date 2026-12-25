@@ -37,6 +37,7 @@ def run_one(task: dict[str, Any], command: list[str], timeout: int) -> dict[str,
             proc = subprocess.run(command, input=json.dumps(request), text=True, capture_output=True, cwd=workspace, env=env, timeout=timeout, check=False)
             try: result = json.loads(proc.stdout) if proc.returncode == 0 else {}
             except json.JSONDecodeError: result = {}
+            if not isinstance(result, dict): result = {}
             error = proc.stderr[-2000:] if proc.returncode else ""; exit_status = proc.returncode
         except subprocess.TimeoutExpired:
             result, error, exit_status = {}, "timeout", None
@@ -54,7 +55,13 @@ def main() -> None:
     p.add_argument("--output",type=Path,default=Path("results/run.json")); p.add_argument("--metadata",type=Path)
     a=p.parse_args()
     if not 1 <= a.timeout <= 3600: p.error("--timeout must be between 1 and 3600 seconds")
-    tasks=load_tasks(a.dataset); command=shlex.split(a.adapter); started=datetime.now(timezone.utc).isoformat()
+    tasks=load_tasks(a.dataset); command=shlex.split(a.adapter)
+    # Resolve relative adapter script paths before the child changes cwd to its temporary workspace.
+    for index, argument in enumerate(command):
+        candidate = Path(argument)
+        if not candidate.is_absolute() and ("/" in argument or "\\" in argument) and candidate.exists():
+            command[index] = str(candidate.resolve())
+    started=datetime.now(timezone.utc).isoformat()
     results=[run_one(t,command,a.timeout) for t in tasks]
     metadata=json.loads(a.metadata.read_text(encoding="utf-8")) if a.metadata else {}
     report={"benchmark":"QARB","version":"0.1.0","run_started_at_utc":started,"run_finished_at_utc":datetime.now(timezone.utc).isoformat(),

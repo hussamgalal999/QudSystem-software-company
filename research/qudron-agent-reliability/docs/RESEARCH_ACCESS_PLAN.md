@@ -10,18 +10,19 @@
 |---|---|---|---|
 | Anthropic External Researcher Access | $1,000 API credits if selected; API only; standard public model suite; monthly review on first Monday | Strongest fit if the proposal is explicitly AI safety/alignment research. Egypt is in Anthropic's supported-region list. | Apply first |
 | Mistral Ambassador | Free Studio API credits, early feature access, product-team feedback channel, public recognition | No institutional affiliation stated, but requires demonstrated Mistral expertise, previous advocacy/community involvement, and at least six months' commitment. | Build evidence, then apply |
-| Google Antigravity for Science | Up to six months of highest Antigravity usage tier for selected researchers; waitlist after initial cohort | The application has been reported to require active affiliation with a university, degree-granting institution, nonprofit research institute, or national lab. An unaffiliated independent researcher should not claim eligibility. | Pursue only with a real research partner |
+| Google Antigravity for Science | Up to six months of highest Antigravity usage tier for selected researchers; initial cohort has been onboarded and a waitlist is available | The application has been reported to require active affiliation with a university, degree-granting institution, nonprofit research institute, or national lab. An unaffiliated independent researcher should not claim eligibility. | Pursue only with a real research partner |
 | OpenAI Researcher Access Program | Up to $1,000 API credits for public models, valid 12 months | Current FAQ requires active affiliation with an academic institution, research organization, or research nonprofit. | Not eligible as unaffiliated independent researcher; pursue a genuine partner |
-| xAI / Grok | No verified public research-grant application found | No reliable evidence of a general independent-researcher grant. Do not rely on third-party claims of free API allowances. | Use consumer free access where available; API should be budgeted as paid unless official account terms say otherwise |
+| xAI / Grok | No verified public independent-researcher grant application found | No reliable official evidence of a general independent-researcher grant. Do not rely on third-party claims of free API allowances. | Use consumer free access where available; API should be budgeted as paid unless official account terms say otherwise |
 
 ### Official application and eligibility pages
-- Anthropic application: https://forms.gle/anthropic-external-researcher-access
+- Anthropic application: https://forms.gle/pZYC8f6qYqSKvRWn9
 - Anthropic program details: https://support.claude.com/en/articles/9125743-what-is-the-external-researcher-access-program
 - Anthropic supported regions: https://www.anthropic.com/legal/supported-regions
-- Mistral Ambassador application: https://tally.so/r/mistral-ambassador
+- Mistral Ambassador application: https://tally.so/r/GxjKqo
 - Mistral program terms: https://docs.mistral.ai/resources/ambassadors
 - Google Gemini for Science: https://ai.google/gemini-for-science/
-- Google Antigravity science use case / waitlist: https://antigravity.google/use-cases/science/
+- Google Antigravity application: https://forms.gle/WvmBbPvRbpKG1BPn9
+- Google Antigravity science waitlist: https://antigravity.google/use-cases/science/
 - OpenAI Researcher Access: https://openai.com/form/researcher-access-program/
 - OpenAI eligibility FAQ: https://help.openai.com/en/articles/10139500-researcher-access-program-faq
 - xAI API: https://docs.x.ai/
@@ -71,7 +72,7 @@ Before applying, create genuine evidence of Mistral advocacy:
 - Share reproducible feedback or bug reports with minimal reproduction steps.
 - Be prepared to commit to community support, content, feedback, and events for at least six months.
 
-Do not claim previous Mistral advocacy if it has not happened. Apply once the public evidence exists.
+Do not claim previous Mistral advocacy if it has not happened. The current form explicitly asks what advocacy has already been done, and allows applicants to describe relevant experience or interest if they have not advocated before. Apply only with truthful answers.
 
 ## 4. Google and OpenAI — institutional-partner route
 

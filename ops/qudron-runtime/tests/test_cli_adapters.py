@@ -37,7 +37,7 @@ class CLIAdapterTests(unittest.TestCase):
 
     def test_gemini_command_uses_headless_json_and_sandbox(self):
         command = cli_adapters.build_command("gemini", "inspect repo", self.workspace)
-        self.assertEqual(command[:2], ["gemini", "--prompt"])
+        self.assertEqual(command[:2], ["gemini", "--output-format"])
         self.assertIn("--output-format", command)
         self.assertIn("json", command)
         self.assertIn("--sandbox", command)

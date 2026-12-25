@@ -218,5 +218,43 @@ class ModelRoutingTests(unittest.TestCase):
                         "Produce the report.", "", ""
                     )
 
+
+    def test_worker_routes_native_openai_responses_through_adapter_and_records_usage(self):
+        captured = {}
+        normalized = {
+            "choices": [{"message": {"content": "native responses result"}}],
+            "usage": {"prompt_tokens": 12, "completion_tokens": 8, "total_tokens": 20},
+        }
+
+        def fake_provider(**kwargs):
+            captured.update(kwargs)
+            return normalized
+
+        with patch.dict("os.environ", {
+            "LLM_FAST_API_STYLE": "openai_responses",
+            "LLM_FAST_MODEL": "test-responses-model",
+            "LLM_FAST_API_KEY": "test-secret",
+            "LLM_FAST_INPUT_USD_PER_1M": "1",
+            "LLM_FAST_OUTPUT_USD_PER_1M": "1",
+            "QUDRON_MONTHLY_MODEL_BUDGET_USD": "1",
+        }, clear=True):
+            with patch.object(worker, "complete_provider_request", side_effect=fake_provider):
+                answer = worker.call_llm(
+                    {"id":"responses-job","role":"Research","task_type":"research",
+                     "title":"Responses test","prompt":"Test native Responses routing"},
+                    {"id":"research_analyst","name":"Research Analyst","profile":"fast",
+                     "responsibilities":"Research."},
+                    "Produce the result.", "", ""
+                )
+
+        self.assertEqual(answer, "native responses result")
+        self.assertEqual(captured["api_style"], "openai_responses")
+        self.assertEqual(captured["base_url"], "https://api.openai.com/v1")
+        self.assertEqual(captured["model"], "test-responses-model")
+        self.assertEqual(captured["api_key"], "test-secret")
+        usage = worker.model_usage_snapshot()
+        self.assertEqual(usage["daily"]["calls"], 1)
+        self.assertEqual(usage["daily"]["total_tokens"], 20)
+
 if __name__ == "__main__":
     unittest.main()

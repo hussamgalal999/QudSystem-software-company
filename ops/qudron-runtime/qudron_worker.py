@@ -33,6 +33,7 @@ from swarm_engine import execute_swarm, load_agent_registry, redact_sensitive_te
 from deepseek_web import search_web, WebResearchError
 from capability_miner import mine_from_environment
 from capability_registry import search_capabilities as search_capability_registry
+from provider_adapters import complete as complete_provider_request, resolve_base_url
 from mcp_gateway import handle_mcp_request, MCPGatewayError
 
 APP_DIR = Path(__file__).resolve().parent
@@ -1192,17 +1193,20 @@ def call_llm(job: sqlite3.Row, agent: dict[str, Any], instruction: str,
     profile = str(agent.get("profile", "balanced")).lower()
     prefix = {"fast": "LLM_FAST", "balanced": "LLM_BALANCED",
               "reasoning": "LLM_REASONING"}.get(profile, "LLM_BALANCED")
-    base_url = (os.getenv(f"{prefix}_BASE_URL") or LLM_BASE_URL).rstrip("/")
+    api_style = (os.getenv(f"{prefix}_API_STYLE") or
+                 os.getenv("LLM_API_STYLE", "openai_chat_completions")).strip().lower()
+    configured_base_url = (os.getenv(f"{prefix}_BASE_URL") or LLM_BASE_URL).strip()
+    base_url = resolve_base_url(api_style, configured_base_url)
     api_key = os.getenv(f"{prefix}_API_KEY") or LLM_API_KEY
     if not api_key:
         api_key = _read_secret_file(
             os.getenv(f"{prefix}_API_KEY_FILE") or os.getenv("LLM_API_KEY_FILE", "")
         )
     model = os.getenv(f"{prefix}_MODEL") or LLM_MODEL
-    if not base_url or not model:
+    if not model:
         raise RuntimeError(
-            f"LLM profile '{profile}' is not configured: set {prefix}_BASE_URL and "
-            f"{prefix}_MODEL or the default LLM_BASE_URL and LLM_MODEL."
+            f"LLM profile '{profile}' is not configured: set {prefix}_MODEL "
+            "or the default LLM_MODEL."
         )
     system = (
         "You are a specialist AI worker inside Qudron, the operating system for QudSystem. "
@@ -1227,35 +1231,35 @@ def call_llm(job: sqlite3.Row, agent: dict[str, Any], instruction: str,
         "copy unless instructed otherwise. Do not expose hidden reasoning."
     )
     validate_keyless_payload(job, user, base_url)
-    payload = json.dumps({
+    estimated_payload = json.dumps({
         "model": model,
-        "temperature": 0.3 if profile == "reasoning" else 0.4,
-        "max_tokens": MAX_OUTPUT_TOKENS,
-        "messages": [{"role": "system", "content": system}, {"role": "user", "content": user}],
+        "system": system,
+        "user": user,
+        "max_output_tokens": MAX_OUTPUT_TOKENS,
     }).encode("utf-8")
     reservation_id = reserve_model_budget(
-        str(job["id"]), str(agent.get("id", "unknown")), profile, model, len(payload),
-        str(job["task_type"])
+        str(job["id"]), str(agent.get("id", "unknown")), profile, model,
+        len(estimated_payload), str(job["task_type"])
     )
     slot_id = None
     try:
         slot_id = acquire_model_call_slot(
             str(job["id"]), str(agent.get("id", "unknown"))
         )
-        headers = {"Content-Type": "application/json"}
-        if api_key:
-            headers["Authorization"] = f"Bearer {api_key}"
-        request = urllib.request.Request(
-            f"{base_url}/chat/completions", data=payload, headers=headers, method="POST"
+        data = complete_provider_request(
+            api_style=api_style,
+            base_url=base_url,
+            api_key=api_key,
+            model=model,
+            system=system,
+            user=user,
+            max_output_tokens=MAX_OUTPUT_TOKENS,
+            temperature=0.3 if profile == "reasoning" else 0.4,
+            timeout=LLM_TIMEOUT,
         )
-        try:
-            with urllib.request.urlopen(request, timeout=LLM_TIMEOUT) as response:
-                data = json.loads(response.read().decode("utf-8"))
-        except urllib.error.HTTPError as exc:
-            detail = exc.read().decode("utf-8", errors="replace")[:1500]
-            raise RuntimeError(f"LLM HTTP {exc.code}: {detail}") from exc
         record_model_usage(
-            str(job["id"]), str(agent.get("id", "unknown")), profile, model, data, reservation_id
+            str(job["id"]), str(agent.get("id", "unknown")), profile, model,
+            data, reservation_id
         )
         reservation_id = None
     finally:

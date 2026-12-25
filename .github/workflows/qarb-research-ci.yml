@@ -1,0 +1,29 @@
+name: QARB Research Benchmark CI
+on:
+  pull_request:
+    paths:
+      - 'research/qudron-agent-reliability/**'
+      - '.github/workflows/qarb-research-ci.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'research/qudron-agent-reliability/**'
+      - '.github/workflows/qarb-research-ci.yml'
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Compile benchmark
+        run: python -m compileall -q research/qudron-agent-reliability/benchmark research/qudron-agent-reliability/examples
+      - name: Validate JSON and task IDs
+        run: |
+          python -c "import json; json.load(open('research/qudron-agent-reliability/dataset/schema.json'))"
+          python -c "import json; p='research/qudron-agent-reliability/dataset/tasks.jsonl'; r=[json.loads(x) for x in open(p, encoding='utf-8') if x.strip()]; assert len(r)==12 and len({x['id'] for x in r})==12"
+      - name: Run unit tests
+        run: PYTHONPATH=research/qudron-agent-reliability python -m unittest discover -s research/qudron-agent-reliability/tests -v

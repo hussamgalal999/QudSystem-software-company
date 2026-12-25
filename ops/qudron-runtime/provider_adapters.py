@@ -43,8 +43,8 @@ def _request_json(url: str, payload: dict[str, Any], headers: dict[str, str],
         with urllib.request.urlopen(request, timeout=timeout) as response:
             data = json.loads(response.read().decode("utf-8"))
     except HTTPError as exc:
-        detail = exc.read().decode("utf-8", errors="replace")[:1200]
-        raise RuntimeError(f"Provider HTTP {exc.code}: {detail}") from exc
+        # Do not echo provider response bodies; they may contain user prompt fragments.
+        raise RuntimeError(f"Provider HTTP {exc.code}") from exc
     except (URLError, TimeoutError) as exc:
         raise RuntimeError(f"Provider transport error: {type(exc).__name__}") from exc
     if not isinstance(data, dict):

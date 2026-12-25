@@ -62,7 +62,9 @@ class ProviderAdapterTests(unittest.TestCase):
             "usage": {"input_tokens": 9, "output_tokens": 4}
         })
         self.assertEqual(req["url"], "https://api.anthropic.com/v1/messages")
-        self.assertIn("anthropic-version", {key.lower(): value for key, value in req["headers"].items()})
+        headers = {key.lower(): value for key, value in req["headers"].items()}
+        self.assertEqual(headers["anthropic-version"], "2026-10-21")
+        self.assertNotIn("temperature", req["payload"])
         self.assertEqual(result["usage"]["total_tokens"], 13)
 
     def test_existing_openai_compatible_contract_remains_supported(self):

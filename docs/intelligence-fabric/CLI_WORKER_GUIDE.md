@@ -12,7 +12,7 @@ Official headless mode uses `-p` / `--prompt` and supports machine-readable JSON
 
 Example:
 ```bash
-gemini --output-format json --sandbox --prompt "Review the staged change"
+gemini --output-format json --sandbox --approval-mode=auto_edit --prompt "Review the staged change"
 ```
 
 References:

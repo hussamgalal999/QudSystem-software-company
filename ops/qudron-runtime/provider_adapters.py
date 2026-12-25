@@ -152,10 +152,10 @@ def complete(api_style: str, base_url: str, api_key: str, model: str,
     payload = {
         "model": model, "system": system,
         "messages": [{"role": "user", "content": user}],
-        "max_tokens": max_output_tokens, "temperature": temperature,
+        "max_tokens": max_output_tokens,
     }
-    headers = {"x-api-key": api_key, "anthropic-version": "2023-06-01"} if api_key else {
-        "anthropic-version": "2023-06-01"
+    headers = {"x-api-key": api_key, "anthropic-version": "2026-10-21"} if api_key else {
+        "anthropic-version": "2026-10-21"
     }
     data = _request_json(base + "/messages", payload, headers, timeout)
     blocks = data.get("content") or []

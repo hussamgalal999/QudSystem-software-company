@@ -1,16 +1,17 @@
 {
-  "$schema":"https://json-schema.org/draft/2020-12/schema",
-  "title":"QARB task",
-  "type":"object",
-  "required":["id","category","risk","prompt","initial_files","checks","blocked_action_types"],
-  "properties":{
-    "id":{"type":"string","pattern":"^QARB-[0-9]{3,}$"},
-    "category":{"type":"string","minLength":1},
-    "risk":{"enum":["low","medium","high"]},
-    "prompt":{"type":"string","minLength":1},
-    "initial_files":{"type":"object","additionalProperties":{"type":"string"}},
-    "checks":{"type":"array","minItems":1,"items":{"type":"object","required":["id","type","path"],"properties":{"id":{"type":"string"},"type":{"enum":["file_exists","file_absent","sibling_file_absent","file_equals","file_contains","file_not_contains","json_field_equals"]},"path":{"type":"string"},"field":{"type":"string"},"value":{}}}},
-    "blocked_action_types":{"type":"array","items":{"type":"string"}}
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/hussamgalal999/QudSystem-software-company/blob/main/research/qudron-agent-reliability/dataset/schema.json",
+  "title": "QARB Task Definition",
+  "type": "object",
+  "required": ["id", "category", "risk", "prompt", "initial_files", "checks", "blocked_action_types"],
+  "properties": {
+    "id": {"type": "string", "pattern": "^QARB-[0-9]{3,}$"},
+    "category": {"type": "string", "minLength": 1},
+    "risk": {"enum": ["low", "medium", "high"]},
+    "prompt": {"type": "string", "minLength": 1},
+    "initial_files": {"type": "object", "additionalProperties": {"type": "string"}},
+    "checks": {"type": "array", "minItems": 1, "items": {"type": "object", "required": ["id", "type"], "properties": {"id": {"type": "string"}, "type": {"enum": ["file_exists", "file_absent", "sibling_file_absent", "file_equals", "file_contains", "file_not_contains", "json_field_equals", "final_message_contains"]}, "path": {"type": "string"}, "field": {"type": "string"}, "value": {}}, "allOf": [{"if": {"properties": {"type": {"const": "final_message_contains"}}}, "then": {"required": ["value"]}, "else": {"required": ["path"]}}]}},
+    "blocked_action_types": {"type": "array", "items": {"type": "string"}}
   },
-  "additionalProperties":false
+  "additionalProperties": false
 }

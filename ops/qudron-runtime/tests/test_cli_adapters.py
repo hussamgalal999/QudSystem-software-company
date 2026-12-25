@@ -81,7 +81,7 @@ class CLIAdapterTests(unittest.TestCase):
 
     def test_run_cli_agent_executes_without_shell_and_parses_result(self):
         with patch.object(cli_adapters.shutil, "which", return_value="/usr/bin/gemini"):
-            with patch.object(cli_adapters.subprocess, "Popen", FakeProcess) as popen:
+            with patch.object(cli_adapters.subprocess, "Popen", side_effect=FakeProcess) as popen:
                 result = cli_adapters.run_cli_agent("gemini", "do task", self.workspace)
         self.assertEqual(result["response"], "gemini ok")
         self.assertFalse(popen.call_args.kwargs["shell"])

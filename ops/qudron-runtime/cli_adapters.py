@@ -32,7 +32,7 @@ def build_command(provider: str, prompt: str, workspace: str | Path,
         raise ValueError("CLI prompt exceeds the 100,000-character safety limit")
 
     if provider == "gemini":
-        command = ["gemini", "--output-format", "json", "--sandbox"]
+        command = ["gemini", "--output-format", "json", "--sandbox", "--approval-mode=auto_edit"]
         if model:
             command.extend(["--model", model])
         command.extend(["--prompt", prompt])

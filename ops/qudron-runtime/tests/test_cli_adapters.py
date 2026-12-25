@@ -41,6 +41,7 @@ class CLIAdapterTests(unittest.TestCase):
         self.assertIn("--output-format", command)
         self.assertIn("json", command)
         self.assertIn("--sandbox", command)
+        self.assertIn("--approval-mode=auto_edit", command)
 
     def test_codex_command_uses_ephemeral_json_and_workspace_write_sandbox(self):
         command = cli_adapters.build_command("codex", "fix tests", self.workspace)

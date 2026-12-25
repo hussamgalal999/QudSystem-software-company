@@ -8,7 +8,7 @@ import json
 from typing import Any
 from urllib.error import HTTPError, URLError
 from urllib.parse import quote
-from urllib.request import Request, urlopen
+import urllib.request
 
 
 SUPPORTED_STYLES = {
@@ -35,12 +35,12 @@ def resolve_base_url(api_style: str, configured: str = "") -> str:
 
 def _request_json(url: str, payload: dict[str, Any], headers: dict[str, str],
                   timeout: float) -> dict[str, Any]:
-    request = Request(
+    request = urllib.request.Request(
         url, data=json.dumps(payload).encode("utf-8"),
         headers={"Content-Type": "application/json", **headers}, method="POST"
     )
     try:
-        with urlopen(request, timeout=timeout) as response:
+        with urllib.request.urlopen(request, timeout=timeout) as response:
             data = json.loads(response.read().decode("utf-8"))
     except HTTPError as exc:
         detail = exc.read().decode("utf-8", errors="replace")[:1200]

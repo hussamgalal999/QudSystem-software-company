@@ -78,7 +78,7 @@ class ProviderAdapterTests(unittest.TestCase):
             adapters.resolve_base_url("browser_dom_scrape")
 
     def test_empty_provider_output_fails_closed(self):
-        with patch.object(adapters, "urlopen", return_value=FakeResponse({"output": []})):
+        with patch.object(adapters.urllib.request, "urlopen", return_value=FakeResponse({"output": []})):
             with self.assertRaisesRegex(RuntimeError, "empty output_text"):
                 adapters.complete("openai_responses", "", "key", "model",
                                   "system", "user", 64, 0.2, 10)

@@ -32,17 +32,19 @@ def build_command(provider: str, prompt: str, workspace: str | Path,
         raise ValueError("CLI prompt exceeds the 100,000-character safety limit")
 
     if provider == "gemini":
-        command = ["gemini", "--prompt", prompt, "--output-format", "json", "--sandbox"]
+        command = ["gemini", "--output-format", "json", "--sandbox"]
         if model:
             command.extend(["--model", model])
+        command.extend(["--prompt", prompt])
         return command
     if provider == "codex":
         command = [
             "codex", "exec", "--ephemeral", "--json",
-            "--sandbox", "workspace-write", "--cd", str(root), prompt,
+            "--sandbox", "workspace-write", "--cd", str(root),
         ]
         if model:
             command.extend(["--model", model])
+        command.append(prompt)
         return command
     raise ValueError(f"Unsupported CLI provider: {provider}")
 
@@ -102,6 +104,7 @@ def run_cli_agent(provider: str, prompt: str, workspace: str | Path,
                   model: str | None = None, timeout_seconds: int = 600,
                   max_output_chars: int = 100_000) -> dict[str, Any]:
     """Run a CLI in a caller-provided isolated workspace; never invoke a shell."""
+    provider = provider.strip().lower()
     if not 1 <= int(timeout_seconds) <= 1800:
         raise ValueError("timeout_seconds must be between 1 and 1800")
     if not 1_000 <= int(max_output_chars) <= 1_000_000:
@@ -135,7 +138,8 @@ def run_cli_agent(provider: str, prompt: str, workspace: str | Path,
             except (ProcessLookupError, subprocess.TimeoutExpired):
                 try:
                     os.killpg(process.pid, signal.SIGKILL)
-                except ProcessLookupError:
+                    process.wait(timeout=5)
+                except (ProcessLookupError, subprocess.TimeoutExpired):
                     pass
         else:
             process.kill()
@@ -145,7 +149,7 @@ def run_cli_agent(provider: str, prompt: str, workspace: str | Path,
         # Do not include full stderr or environment values in exception text.
         raise CLIAdapterError(
             f"{provider} CLI exited with status {process.returncode}; "
-            f"stderr_tail={stderr[-1000:]}"
+            "stderr is intentionally withheld from exception text to avoid leaking local data."
         )
     if len(stdout) > max_output_chars:
         raise CLIAdapterError("CLI output exceeded the configured output limit")

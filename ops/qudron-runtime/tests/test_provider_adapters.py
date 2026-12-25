@@ -43,6 +43,7 @@ class ProviderAdapterTests(unittest.TestCase):
         })
         self.assertEqual(req["url"], "https://api.openai.com/v1/responses")
         self.assertEqual(req["payload"]["instructions"], "system")
+        self.assertEqual({k.lower(): v for k, v in req["headers"].items()}["authorization"], "Bearer test-key")
         self.assertEqual(result["choices"][0]["message"]["content"], "hello")
         self.assertEqual(result["usage"]["total_tokens"], 15)
 
@@ -53,6 +54,7 @@ class ProviderAdapterTests(unittest.TestCase):
                               "totalTokenCount": 10}
         })
         self.assertIn(":generateContent", req["url"])
+        self.assertEqual({k.lower(): v for k, v in req["headers"].items()}["x-goog-api-key"], "test-key")
         self.assertEqual(result["choices"][0]["message"]["content"], "gemini result")
         self.assertEqual(result["usage"]["total_tokens"], 10)
 
@@ -64,6 +66,7 @@ class ProviderAdapterTests(unittest.TestCase):
         self.assertEqual(req["url"], "https://api.anthropic.com/v1/messages")
         headers = {key.lower(): value for key, value in req["headers"].items()}
         self.assertEqual(headers["anthropic-version"], "2026-10-21")
+        self.assertEqual(headers["x-api-key"], "test-key")
         self.assertNotIn("temperature", req["payload"])
         self.assertEqual(result["usage"]["total_tokens"], 13)
 
